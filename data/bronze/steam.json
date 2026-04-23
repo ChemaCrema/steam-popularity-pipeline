@@ -1,0 +1,72 @@
+[
+  {
+    "id": 1091500,
+    "name": "Cyberpunk 2077",
+    "price": 20.99,
+    "discount": 65,
+    "timestamp": "2026-04-23 16:55:28.640214"
+  },
+  {
+    "id": 1771300,
+    "name": "Kingdom Come: Deliverance II",
+    "price": 29.99,
+    "discount": 50,
+    "timestamp": "2026-04-23 16:55:28.640239"
+  },
+  {
+    "id": 3949040,
+    "name": "RV There Yet?",
+    "price": 5.84,
+    "discount": 25,
+    "timestamp": "2026-04-23 16:55:28.640245"
+  },
+  {
+    "id": 1044720,
+    "name": "Farthest Frontier",
+    "price": 16.99,
+    "discount": 50,
+    "timestamp": "2026-04-23 16:55:28.640250"
+  },
+  {
+    "id": 526870,
+    "name": "Satisfactory",
+    "price": 27.29,
+    "discount": 30,
+    "timestamp": "2026-04-23 16:55:28.640256"
+  },
+  {
+    "id": 3240220,
+    "name": "Grand Theft Auto V Enhanced",
+    "price": 19.79,
+    "discount": 56,
+    "timestamp": "2026-04-23 16:55:28.640261"
+  },
+  {
+    "id": 2138330,
+    "name": "Cyberpunk 2077: Phantom Liberty",
+    "price": 19.49,
+    "discount": 35,
+    "timestamp": "2026-04-23 16:55:28.640266"
+  },
+  {
+    "id": 1144200,
+    "name": "Ready or Not",
+    "price": 24.99,
+    "discount": 50,
+    "timestamp": "2026-04-23 16:55:28.640270"
+  },
+  {
+    "id": 1466060,
+    "name": "Tainted Grail: The Fall of Avalon",
+    "price": 28.59,
+    "discount": 35,
+    "timestamp": "2026-04-23 16:55:28.640275"
+  },
+  {
+    "id": 1627720,
+    "name": "Lies of P",
+    "price": 29.99,
+    "discount": 50,
+    "timestamp": "2026-04-23 16:55:28.640280"
+  }
+]
