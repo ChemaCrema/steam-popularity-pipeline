@@ -18,84 +18,262 @@ Bronze → Silver → Gold
 
 ## Data sources
 
-- **Steam API**  
-  Used to retrieve game information such as:
-  - Game ID
-  - Name
-  - Price
-  - Discount
-    
-## Pipeline Steps
+* **Steam API**
+
+  * Game ID
+  * Name
+  * Price
+  * Discount
+
+* **SteamSpy API**
+
+  * Positive reviews
+  * Negative reviews
+  * Owners (estimated)
+  * Genre
+
+## Pipeline steps
 
 ### 1. Data ingestion
-- Fetches real-time data from Steam API
-- Stores raw data in `data/bronze/`
+
+* Fetches real-time data from the Steam API
+* Fetches popularity-related data from the SteamSpy API
+* Stores raw data in `data/bronze/`
 
 ### 2. Data processing (ETL)
-- Cleans and validates the data
-- Removes the duplicates
-- Standardizes the types
-- Creates new feature:
-  - `is_popular` (binary classification target)
+
+* Merges Steam and SteamSpy datasets
+* Cleans and validates the data
+* Removes duplicates
+* Standardizes the data types
+* Creates features:
+
+  * `review_score`
+  * `is_popular` (target variable)
 
 ### 3. Data aggregation
-- It generates summary statistics:
-  - Average price
-  - Discount distribution
-  - Number of popular games
+
+* Generates summary statistics:
+
+  * Average price
+  * Discount distribution
+  * Number of popular games
 
 ### 4. Machine learning
-- Model: **Random Forest Classifier**
-- Task: Predict if a game is gonna be popular
-- Features:
-  - Price
-  - Discount
+
+* Model: **Random forest classifier**
+* Task: Predict if a game is going to be popular
+* Features:
+
+  * Price
+  * Discount
+  * Positive reviews
+  * Negative reviews
 
 ### 5. Data serving
-- **API (FastAPI)**:
-  - Retrieve games
-  - Predict the popularity
-- **Dashboard (Streamlit)**:
-  - Visualize the dataset and metrics
 
-## Machine Learning Model
+* **API (FastAPI)**:
 
-The goal is that the model is able to predict if a game is goin to be popular or not.
+  * Retrieve the game data
+  * Predict the popularity
+* **Dashboard (Streamlit)**:
 
-For this goal I used this definition of popularity:
+  * Visualize the dataset and analytics
 
-is_popular = 1 if discount >= 50% OR price <= 5€
+## Machine learning model
 
-This is a simple way to determine how popular a game is based on the market behavior.
+The goal is that the model is able to predict if a game is going to be popular or not using the user engagement.
+
+### Definition of popularity
+
+```
+I decide to consider a game popular if its number of positive reviews is in the top 25% of the dataset.
+```
+
+ I decide to based this definition on real user behavior, due to the fact that I think is more meaningful than price-based heuristics.
+
+## Results interpretation
+
+From the analysis:
+
+* Most games are **not classified as popular**, which is expected in real-world datasets.
+* Popular games show **significantly higher positive review counts**.
+* Discount alone does not determine popularity.
+* Games with **high engagement (reviews and owners)** are more likely to be classified as popular.
+* Free-to-play games dominate the dataset, which explains the low average price.
+
+The model achieved an accuracy of approximately:
+
+```
+95%
+```
+
+Taking into account this high accuracy we can think that the model captures strong patterns, although it may also indicate dataset imbalance.
+
+---
+
+## API
+
+Run:
+
+```bash
+make api
+```
+
+Open:
+
+```
+http://127.0.0.1:8000/docs
+```
+
+Example request:
+
+```
+/predict?price=9.99&discount=50&positive=5000&negative=300
+```
+
+Example response:
+
+```json
+{
+  "prediction": "popular",
+  "popular_probability": 0.87
+}
+```
+
+---
+
+## Dashboard
+
+Run:
+
+```bash
+make dashboard
+```
+
+Open:
+
+```
+http://localhost:8501
+```
+
+The dashboard includes:
+
+* Dataset overview
+* Price distribution
+* Discount distribution
+* Popularity distribution
+* Top discounted games
+
+---
 
 ## How to run the project
 
-1. Setup environment
+### 1. Setup environment
+
+```bash
 python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
+```
 
-2. Run full pipeline
+### 2. Run full pipeline
+
+```bash
 make run
+```
 
-3. Run API
+### 3. Run API
+
+```bash
 make api
-Open: http://127.0.0.1:8000/docs
+```
 
-4. Run dashboard
+### 4. Run dashboard
+
+```bash
 make dashboard
+```
 
+---
 
-Pipeline Flow
-Steam API
-   ↓
-Bronze (raw JSON)
-   ↓
-Silver (clean CSV)
-   ↓
-Gold (analytics)
-   ↓
-ML Model
-   ↓
-API + Dashboard
+## Repository structure
 
+```
+code/
+├── ingestion/
+├── etl/
+├── ml/
+├── api/
+├── dashboard/
+├── utils/
+
+data/
+├── bronze/
+├── silver/
+├── gold/
+
+test/
+docs/
+example/
+misc/
+```
+
+---
+
+## Testing
+
+```bash
+pytest test/
+```
+
+---
+
+## Data contract
+
+Silver dataset schema:
+
+```
+id: int
+name: string
+price: float
+discount: float
+positive: int
+negative: int
+review_score: float
+is_popular: int
+```
+
+---
+
+## Logging
+
+The pipeline uses structured logging to track:
+
+* Data ingestion
+* Processing steps
+* Errors and execution flow
+
+---
+
+## Pipeline flow
+
+```
+Steam API + SteamSpy API
+        ↓
+   Bronze (raw JSON)
+        ↓
+   Silver (clean CSV)
+        ↓
+   Gold (analytics)
+        ↓
+   ML Model
+        ↓
+   API + Dashboard
+```
+
+---
+
+## Author
+
+Individual project done by group 38 studentID: 2501102 studentName: Marcos Gómez Morena
