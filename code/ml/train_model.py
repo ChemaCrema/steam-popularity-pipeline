@@ -7,7 +7,7 @@ from pathlib import Path
 
 df = pd.read_csv("data/silver/steam_clean.csv")
 
-features = ["price", "discount"]
+features = ["price", "discount", "positive", "negative"]
 X = df[features]
 y = df["is_popular"]
 

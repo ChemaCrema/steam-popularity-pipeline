@@ -2,6 +2,7 @@
 
 ingest:
 	python3 -m code.ingestion.steam_ingest
+	python3 -m code.ingestion.steamspy_ingest
 
 etl:
 	python3 -m code.etl.bronze_to_silver
