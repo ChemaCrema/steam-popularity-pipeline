@@ -1,5 +1,6 @@
 import pandas as pd
 import json
+from pathlib import Path
 
 def load(file):
     with open(file) as f:
@@ -8,24 +9,30 @@ def load(file):
 steam = pd.DataFrame(load("data/bronze/steam.json"))
 steamspy = pd.DataFrame(load("data/bronze/steamspy.json"))
 
-# merge por id
-df = pd.merge(steam, steamspy, on="id", how="inner")
+# SteamSpy como fuente principal porque tiene reviews, owners y genre
+df = pd.merge(steamspy, steam, on="id", how="left", suffixes=("_steamspy", "_steam"))
 
-df.drop_duplicates(subset=["id"], inplace=True)
+df["name"] = df["name_steamspy"].fillna(df["name_steam"])
 
-# limpiar
-df["price"] = pd.to_numeric(df["price"], errors="coerce").fillna(0)
-df["discount"] = pd.to_numeric(df["discount"], errors="coerce").fillna(0)
+df["price"] = pd.to_numeric(df.get("price", 0), errors="coerce").fillna(0)
+df["discount"] = pd.to_numeric(df.get("discount", 0), errors="coerce").fillna(0)
 df["positive"] = pd.to_numeric(df["positive"], errors="coerce").fillna(0)
 df["negative"] = pd.to_numeric(df["negative"], errors="coerce").fillna(0)
 
-# score real
 df["review_score"] = df["positive"] / (df["positive"] + df["negative"] + 1)
 
-# target: popular = top 25% en reviews positivas
 threshold = df["positive"].quantile(0.75)
 df["is_popular"] = (df["positive"] >= threshold).astype(int)
 
+df = df[[
+    "id", "name", "price", "discount",
+    "positive", "negative", "owners", "genre",
+    "review_score", "is_popular"
+]]
+
+df.drop_duplicates(subset=["id"], inplace=True)
+
+Path("data/silver").mkdir(parents=True, exist_ok=True)
 df.to_csv("data/silver/steam_clean.csv", index=False)
 
-print("Silver dataset created (Steam + SteamSpy)")
+print("Silver dataset created (SteamSpy + Steam)")

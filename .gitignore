@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environment
+venv/
+.env/
+
+# Logs
+*.log
+
+# Streamlit cache
+.streamlit/
+
+# Pytest
+.pytest_cache/
+
+# Model files
+code/ml/*.pkl
+
+# Data (generated files)
+data/bronze/*.json
+data/silver/*.csv
+data/gold/*.csv
+
+# OS files
+.DS_Store
+Thumbs.db

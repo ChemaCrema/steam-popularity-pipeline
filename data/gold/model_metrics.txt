@@ -1,0 +1,2 @@
+model=RandomForestClassifier
+accuracy=0.95
