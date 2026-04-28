@@ -1,13 +1,18 @@
 import pandas as pd
+from pathlib import Path
 
-df = pd.read_csv("data/silver/clean_data.csv")
+df = pd.read_csv("data/silver/steam_clean.csv")
 
-# basic analytics dataset
-gold = df.groupby("type").agg({
-    "score": "mean",
-    "price": "mean" if "price" in df.columns else "count"
-}).reset_index()
+gold = pd.DataFrame({
+    "total_games": [len(df)],
+    "avg_price": [df["price"].mean()],
+    "avg_discount": [df["discount"].mean()],
+    "free_or_cheap_games": [(df["price"] <= 5).sum()],
+    "high_discount_games": [(df["discount"] >= 50).sum()],
+    "popular_games": [df["is_popular"].sum()]
+})
 
-gold.to_csv("data/gold/analytics.csv", index=False)
+Path("data/gold").mkdir(parents=True, exist_ok=True)
+gold.to_csv("data/gold/steam_analytics.csv", index=False)
 
-print("Gold dataset created")
+print("Steam gold dataset created")

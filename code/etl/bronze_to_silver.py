@@ -1,23 +1,21 @@
 import pandas as pd
 import json
+from pathlib import Path
 
 def load(file):
     with open(file) as f:
         return json.load(f)
 
 steam = pd.DataFrame(load("data/bronze/steam.json"))
-anime = pd.DataFrame(load("data/bronze/anime.json"))
 
-steam["type"] = "game"
-anime["type"] = "anime"
+steam.drop_duplicates(subset=["id"], inplace=True)
+steam["price"] = pd.to_numeric(steam["price"], errors="coerce").fillna(0)
+steam["discount"] = pd.to_numeric(steam["discount"], errors="coerce").fillna(0)
 
-anime.rename(columns={"title": "name"}, inplace=True)
+# Variable objetivo simple: popular si está muy rebajado o es gratis/barato
+steam["is_popular"] = ((steam["discount"] >= 50) | (steam["price"] <= 5)).astype(int)
 
-df = pd.concat([steam, anime], ignore_index=True)
+Path("data/silver").mkdir(parents=True, exist_ok=True)
+steam.to_csv("data/silver/steam_clean.csv", index=False)
 
-df.drop_duplicates(inplace=True)
-df.fillna(0, inplace=True)
-
-df.to_csv("data/silver/clean_data.csv", index=False)
-
-print("Silver dataset created")
+print("Steam silver dataset created")

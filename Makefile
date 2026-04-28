@@ -2,7 +2,6 @@
 
 ingest:
 	python3 -m code.ingestion.steam_ingest
-	python3 -m code.ingestion.anime_ingest
 
 etl:
 	python3 -m code.etl.bronze_to_silver
@@ -20,4 +19,4 @@ dashboard:
 	streamlit run code/dashboard/app.py
 
 clean:
-	rm -rf data/bronze/*.json data/silver/*.csv data/gold/*.csv
+	rm -rf data/bronze/*.json data/silver/*.csv data/gold/*.csv code/ml/*.pkl
