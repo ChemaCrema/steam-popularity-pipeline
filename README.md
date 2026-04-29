@@ -1,20 +1,40 @@
 # Steam game popularity analytics pipeline
 
+## Implemented tasks
+
+* Structured data ingestion (Steam API)
+* Unstructured data ingestion (SteamSpy API)
+* Automated batch ingestion using Makefile
+* ETL pipeline for cleaning, transformation and validation
+* Data deduplication and type validation
+* Feature engineering (`review_score`, `popularity_score`, `value_score`)
+* Medallion architecture (Bronze, Silver, Gold)
+* Machine learning model (Random Forest Classifier)
+* API for data access (FastAPI)
+* Dashboard visualization (Streamlit)
+* Automated testing with pytest
+* Structured logging and error handling
+
+---
+
 ## Project overview
 
 This project consist in the implementation of an end-to-end data pipeline that is able to ingests, processes, and analyzes data from Steam games, with the goal of building a reusable pipeline that transforms raw data into useful insights, with the idea that predicts how likely is that a game is popular.
 
 In order to do the pipeline I used a moderna dat engineering approach as it is especified that includes data ingestion, transformation, storage, maching learning and data serving using an API and a dashboard.
 
+---
+
 ## Architecture
 
-It follow a **Medallion Architecture**: 
+It follow a **Medallion Architecture**:
 Bronze → Silver → Gold
 
+* **Bronze**: Raw data ingested from Steam API and SteamSpy API (JSON format)
+* **Silver**: Cleaned and structured data (CSV)
+* **Gold**: Aggregated analytics and features for ML and decision making
 
-- **Bronze**: Raw data ingested from Steam API (JSON format)
-- **Silver**: Cleaned and structured data (CSV)
-- **Gold**: Aggregated analytics and features for ML
+---
 
 ## Data sources
 
@@ -31,6 +51,8 @@ Bronze → Silver → Gold
   * Negative reviews
   * Owners (estimated)
   * Genre
+
+---
 
 ## Pipeline steps
 
@@ -49,6 +71,8 @@ Bronze → Silver → Gold
 * Creates features:
 
   * `review_score`
+  * `popularity_score`
+  * `value_score`
   * `is_popular` (target variable)
 
 ### 3. Data aggregation
@@ -58,6 +82,7 @@ Bronze → Silver → Gold
   * Average price
   * Discount distribution
   * Number of popular games
+  * Average popularity and value scores
 
 ### 4. Machine learning
 
@@ -76,9 +101,14 @@ Bronze → Silver → Gold
 
   * Retrieve the game data
   * Predict the popularity
+  * Retrieve top valuable games
+
 * **Dashboard (Streamlit)**:
 
   * Visualize the dataset and analytics
+  * Display top games based on value score
+
+---
 
 ## Machine learning model
 
@@ -90,7 +120,29 @@ The goal is that the model is able to predict if a game is going to be popular o
 I decide to consider a game popular if its number of positive reviews is in the top 25% of the dataset.
 ```
 
- I decide to based this definition on real user behavior, due to the fact that I think is more meaningful than price-based heuristics.
+I decide to based this definition on real user behavior, due to the fact that I think is more meaningful than price-based heuristics.
+
+---
+
+## Enhanced value definition
+
+In addition to popularity classification, I define a more complete metric:
+
+```
+popularity_score = log(positive_reviews + 1) * review_score
+
+value_score = popularity_score * (1 + discount / 100)
+```
+
+This allows to identify games that are:
+
+* popular (many players)
+* well rated (good reviews)
+* economically attractive (discount)
+
+This transforms the project from a simple analysis into a data product capable of recommending games.
+
+---
 
 ## Results interpretation
 
@@ -109,6 +161,31 @@ The model achieved an accuracy of approximately:
 ```
 
 Taking into account this high accuracy we can think that the model captures strong patterns, although it may also indicate dataset imbalance.
+
+---
+
+## Data lineage
+
+Steam API + SteamSpy API
+↓
+Bronze layer (raw JSON files)
+↓
+Merged and cleaned in Silver layer
+↓
+Aggregated and enriched in Gold layer
+↓
+Used for machine learning model
+↓
+Served through API and Dashboard
+
+---
+
+## Limitations
+
+* The model predicts current popularity, not future popularity
+* Dataset is biased towards already popular games (SteamSpy top games)
+* No temporal data is used (no time-series)
+* No concurrent player data is included
 
 ---
 
@@ -164,6 +241,22 @@ The dashboard includes:
 * Discount distribution
 * Popularity distribution
 * Top discounted games
+* Top games based on value score
+
+---
+
+## Example usage
+
+The pipeline can be executed with:
+
+```bash
+make run
+```
+
+And then explored using:
+
+* API (`/docs`)
+* Dashboard
 
 ---
 
@@ -241,6 +334,8 @@ discount: float
 positive: int
 negative: int
 review_score: float
+popularity_score: float
+value_score: float
 is_popular: int
 ```
 
