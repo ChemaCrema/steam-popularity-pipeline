@@ -25,16 +25,18 @@ def top_discounts(limit: int = 10):
         .head(limit)
         .to_dict(orient="records")
     )
-
+    
+@app.get("/top-value-games")
+def top_value_games(limit: int = 10):
+    return df.sort_values("value_score", ascending=False).head(limit).to_dict(orient="records")
 
 @app.get("/predict")
 def predict(price: float, discount: float, positive: int, negative: int):
     features = [[price, discount, positive, negative]]
-
-    prediction = model.predict(features)[0]
-    probability = model.predict_proba(features)[0][1]
+    pred = model.predict(features)[0]
+    prob = model.predict_proba(features)[0][1]
 
     return {
-        "prediction": "popular" if prediction == 1 else "not_popular",
-        "popular_probability": float(probability),
+        "prediction": "popular" if pred == 1 else "not_popular",
+        "popular_probability": float(prob)
     }

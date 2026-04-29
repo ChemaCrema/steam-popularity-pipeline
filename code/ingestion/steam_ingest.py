@@ -6,32 +6,54 @@ from code.utils.logger import get_logger
 
 logger = get_logger()
 
-STEAM_URL = "https://store.steampowered.com/api/featuredcategories"
+STEAMSPY_PATH = Path("data/bronze/steamspy.json")
+OUTPUT_PATH = Path("data/bronze/steam.json")
 
-def fetch_steam_games():
-    logger.info("Fetching Steam data...")
-    response = requests.get(STEAM_URL)
-    data = response.json()
+def fetch_steam_prices():
+    logger.info("Fetching Steam price data from appdetails...")
 
-    games = data.get("specials", {}).get("items", [])
+    if not STEAMSPY_PATH.exists():
+        raise FileNotFoundError("Run steamspy_ingest first. steamspy.json not found.")
+
+    with open(STEAMSPY_PATH) as f:
+        steamspy_games = json.load(f)
 
     output = []
-    for g in games:
-        output.append({
-            "id": g.get("id"),
-            "name": g.get("name"),
-            "price": g.get("final_price", 0) / 100,
-            "discount": g.get("discount_percent", 0),
-            "timestamp": str(datetime.now())
-        })
 
-    BASE_DIR = Path(__file__).resolve().parents[2]
-    output_path = BASE_DIR / "data" / "bronze" / "steam.json"
+    for game in steamspy_games:
+        app_id = game["id"]
+        url = f"https://store.steampowered.com/api/appdetails?appids={app_id}&filters=price_overview,basic"
 
-    with open(output_path, "w") as f:
+        try:
+            res = requests.get(url, timeout=10)
+            data = res.json()
+            app_data = data.get(str(app_id), {})
+
+            if not app_data.get("success"):
+                continue
+
+            info = app_data.get("data", {})
+            price_info = info.get("price_overview", {})
+
+            output.append({
+                "id": app_id,
+                "name": game.get("name"),
+                "price": price_info.get("final", 0) / 100 if price_info else 0,
+                "initial_price": price_info.get("initial", 0) / 100 if price_info else 0,
+                "discount": price_info.get("discount_percent", 0) if price_info else 0,
+                "currency": price_info.get("currency", "unknown") if price_info else "unknown",
+                "timestamp": str(datetime.now())
+            })
+
+        except Exception as e:
+            logger.error(f"Error fetching Steam app {app_id}: {e}")
+
+    Path("data/bronze").mkdir(parents=True, exist_ok=True)
+
+    with open(OUTPUT_PATH, "w") as f:
         json.dump(output, f, indent=2)
 
-    logger.info("Steam data saved (bronze).")
+    logger.info("Steam appdetails price data saved.")
 
 if __name__ == "__main__":
-    fetch_steam_games()
+    fetch_steam_prices()
