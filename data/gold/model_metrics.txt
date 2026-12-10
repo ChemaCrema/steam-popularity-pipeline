@@ -1,1 +1,6 @@
-Not generated yet: run "make run" to evaluate the current model.
+model=RandomForestClassifier
+cv_folds=5
+model_balanced_accuracy=0.547 +/- 0.075
+model_roc_auc=0.584 +/- 0.068
+baseline_balanced_accuracy=0.500 +/- 0.000
+baseline_roc_auc=0.500 +/- 0.000
