@@ -40,6 +40,8 @@ Bronze → Silver → Gold
 
 * **Steam API**
 
+  * Genres, categories, release date, languages, platforms, achievements
+
   * Game ID
   * Name
   * Price
@@ -50,7 +52,6 @@ Bronze → Silver → Gold
   * Positive reviews
   * Negative reviews
   * Owners (estimated)
-  * Genre
 
 ---
 
@@ -86,13 +87,10 @@ Bronze → Silver → Gold
 
 ### 4. Machine learning
 
-* Model: **Random forest classifier**
-* Task: Predict if a game is going to be popular
-* Features:
-
-  * Current price
-  * Initial price
-  * Discount
+* Task: predict whether a game is popular without looking at its reviews or owners
+* Models compared: logistic regression, random forest and gradient boosting
+* Features: initial price, free to play, release year and month, number of languages,
+  achievements and platforms, genres, and play modes (single player, co-op, PvP, controller, VR)
 
 ### 5. Data serving
 
@@ -111,7 +109,7 @@ Bronze → Silver → Gold
 
 ## Machine learning model
 
-The goal is that the model is able to predict if a game is going to be popular or not using only its price information, without looking at reviews.
+The goal is to predict if a game is popular using only information about the game itself.
 
 ### Definition of popularity
 
@@ -155,11 +153,11 @@ From the analysis:
 
 ### Model evaluation
 
-The label `is_popular` is computed from the number of positive reviews, so review counts are **not** used as model inputs. An earlier version did use them, which leaked the label and produced a misleading accuracy of about 95%.
+The label `is_popular` is computed from the number of positive reviews, so reviews and owners are **not** used as inputs. An earlier version did use them, which leaked the label and produced a misleading accuracy of about 95%.
 
-The model is evaluated with stratified 5-fold cross-validation, using balanced accuracy and ROC AUC, and compared with a baseline that always predicts the most frequent class. Run `make run` and see `data/gold/model_metrics.txt` for the results.
+The best model is chosen with 5-fold cross-validation on the training set and then evaluated once on a 20% test set. Results and the most important features are written to `data/gold/model_metrics.txt`.
 
-Price and discount carry limited information about popularity, so modest scores are expected. Adding features such as genre or release date is a possible improvement.
+Caveats: the data covers the most owned games on Steam, so "popular" means popular among already successful games. Older games have had more time to collect reviews, and developers may add languages or achievements after a game succeeds.
 
 ---
 
@@ -202,19 +200,17 @@ Open:
 http://127.0.0.1:8000/docs
 ```
 
-Example request:
+Predict a game from the dataset:
 
 ```
-/predict?price=9.99&initial_price=19.99&discount=50
+GET /predict/620
 ```
 
-Example response (illustrative values):
+Predict a new game:
 
-```json
-{
-  "prediction": "not_popular",
-  "popular_probability": 0.41
-}
+```
+POST /predict
+{"initial_price": 19.99, "release_year": 2026, "n_languages": 8, "genres": ["Action", "Indie"], "categories": ["Single-player"]}
 ```
 
 ---
