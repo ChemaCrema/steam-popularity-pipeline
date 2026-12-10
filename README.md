@@ -245,6 +245,22 @@ The dashboard includes:
 
 ---
 
+## Dashboard preview
+
+### Price distribution
+![Price](docs/images/ddca1.png)
+
+### Discount distribution
+![Discount](docs/images/ddca2.png)
+
+### Popularity distribution
+![Popularity](docs/images/ddca3.png)
+
+### Top games by value score
+![Top Value](docs/images/ddca4.png)
+
+---
+
 ## Example usage
 
 The pipeline can be executed with:
@@ -366,6 +382,32 @@ Steam API + SteamSpy API
         ↓
    API + Dashboard
 ```
+
+---
+
+## Performance considerations
+
+To improve performance:
+
+- Data is processed in batches using a modular pipeline
+- Feature engineering is vectorized using pandas
+- Only relevant columns are selected in each stage
+- API responses are limited (top N results)
+
+Future improvements could include:
+- Partitioning large datasets
+- Caching API responses
+- Using distributed processing (e.g., Spark)
+
+---
+
+## Key files
+
+- ETL pipeline: code/etl/
+- ML model: code/ml/train_model.py
+- API: code/api/main.py
+- Dashboard: code/dashboard/app.py
+- Tests: test/test_pipeline.py
 
 ---
 
