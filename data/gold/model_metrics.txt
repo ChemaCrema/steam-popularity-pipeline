@@ -1,2 +1,1 @@
-model=RandomForestClassifier
-accuracy=0.95
+Not generated yet: run "make run" to evaluate the current model.

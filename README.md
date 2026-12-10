@@ -90,10 +90,9 @@ Bronze → Silver → Gold
 * Task: Predict if a game is going to be popular
 * Features:
 
-  * Price
+  * Current price
+  * Initial price
   * Discount
-  * Positive reviews
-  * Negative reviews
 
 ### 5. Data serving
 
@@ -112,7 +111,7 @@ Bronze → Silver → Gold
 
 ## Machine learning model
 
-The goal is that the model is able to predict if a game is going to be popular or not using the user engagement.
+The goal is that the model is able to predict if a game is going to be popular or not using only its price information, without looking at reviews.
 
 ### Definition of popularity
 
@@ -151,16 +150,16 @@ From the analysis:
 * Most games are **not classified as popular**, which is expected in real-world datasets.
 * Popular games show **significantly higher positive review counts**.
 * Discount alone does not determine popularity.
-* Games with **high engagement (reviews and owners)** are more likely to be classified as popular.
+* Games labelled as popular have, by definition, the highest positive review counts.
 * Free-to-play games dominate the dataset, which explains the low average price.
 
-The model achieved an accuracy of approximately:
+### Model evaluation
 
-```
-95%
-```
+The label `is_popular` is computed from the number of positive reviews, so review counts are **not** used as model inputs. An earlier version did use them, which leaked the label and produced a misleading accuracy of about 95%.
 
-Taking into account this high accuracy we can think that the model captures strong patterns, although it may also indicate dataset imbalance.
+The model is evaluated with stratified 5-fold cross-validation, using balanced accuracy and ROC AUC, and compared with a baseline that always predicts the most frequent class. Run `make run` and see `data/gold/model_metrics.txt` for the results.
+
+Price and discount carry limited information about popularity, so modest scores are expected. Adding features such as genre or release date is a possible improvement.
 
 ---
 
@@ -206,15 +205,15 @@ http://127.0.0.1:8000/docs
 Example request:
 
 ```
-/predict?price=9.99&discount=50&positive=5000&negative=300
+/predict?price=9.99&initial_price=19.99&discount=50
 ```
 
-Example response:
+Example response (illustrative values):
 
 ```json
 {
-  "prediction": "popular",
-  "popular_probability": 0.87
+  "prediction": "not_popular",
+  "popular_probability": 0.41
 }
 ```
 

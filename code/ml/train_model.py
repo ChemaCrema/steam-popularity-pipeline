@@ -1,45 +1,53 @@
-import pandas as pd
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.dummy import DummyClassifier
-from sklearn.model_selection import train_test_split
-from sklearn.metrics import accuracy_score
 import joblib
+import pandas as pd
 from pathlib import Path
+from sklearn.dummy import DummyClassifier
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.model_selection import StratifiedKFold, cross_validate
 
-df = pd.read_csv("data/silver/steam_clean.csv")
+# Only information that does not depend on reviews or audience size.
+# The label comes from "positive", so review counts (and owners) must not be inputs.
+FEATURES = ["price", "initial_price", "discount"]
+TARGET = "is_popular"
+N_SPLITS = 5
+METRICS = ["balanced_accuracy", "roc_auc"]
 
-features = ["price", "discount", "positive", "negative"]
-X = df[features]
-y = df["is_popular"]
 
-Path("code/ml").mkdir(parents=True, exist_ok=True)
-Path("data/gold").mkdir(parents=True, exist_ok=True)
+def main():
+    df = pd.read_csv("data/silver/steam_clean.csv")
+    X = df[FEATURES]
+    y = df[TARGET]
 
-if len(df) < 5 or y.nunique() < 2:
-    model = DummyClassifier(strategy="most_frequent")
+    Path("code/ml").mkdir(parents=True, exist_ok=True)
+    Path("data/gold").mkdir(parents=True, exist_ok=True)
+
+    baseline = DummyClassifier(strategy="most_frequent")
+
+    if y.nunique() < 2 or y.value_counts().min() < N_SPLITS:
+        model = baseline
+        report = ["model=DummyClassifier", "reason=Not enough examples of each class"]
+    else:
+        model = RandomForestClassifier(
+            max_depth=3, class_weight="balanced", random_state=42
+        )
+        cv = StratifiedKFold(n_splits=N_SPLITS, shuffle=True, random_state=42)
+        report = ["model=RandomForestClassifier", f"cv_folds={N_SPLITS}"]
+
+        for name, estimator in [("model", model), ("baseline", baseline)]:
+            scores = cross_validate(estimator, X, y, cv=cv, scoring=METRICS)
+            for metric in METRICS:
+                values = scores[f"test_{metric}"]
+                report.append(
+                    f"{name}_{metric}={values.mean():.3f} +/- {values.std():.3f}"
+                )
+
     model.fit(X, y)
     joblib.dump(model, "code/ml/steam_popularity_model.pkl")
 
-    with open("data/gold/model_metrics.txt", "w") as f:
-        f.write("model=DummyClassifier\n")
-        f.write("reason=Not enough class variety\n")
+    text = "\n".join(report) + "\n"
+    Path("data/gold/model_metrics.txt").write_text(text)
+    print(text)
 
-    print("Fallback model created.")
-else:
-    X_train, X_test, y_train, y_test = train_test_split(
-        X, y, test_size=0.2, random_state=42, stratify=y
-    )
 
-    model = RandomForestClassifier(random_state=42)
-    model.fit(X_train, y_train)
-
-    preds = model.predict(X_test)
-    accuracy = accuracy_score(y_test, preds)
-
-    joblib.dump(model, "code/ml/steam_popularity_model.pkl")
-
-    with open("data/gold/model_metrics.txt", "w") as f:
-        f.write("model=RandomForestClassifier\n")
-        f.write(f"accuracy={accuracy}\n")
-
-    print(f"Steam popularity model trained. Accuracy: {accuracy}")
+if __name__ == "__main__":
+    main()

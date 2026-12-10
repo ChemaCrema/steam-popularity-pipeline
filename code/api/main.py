@@ -31,10 +31,14 @@ def top_value_games(limit: int = 10):
     return df.sort_values("value_score", ascending=False).head(limit).to_dict(orient="records")
 
 @app.get("/predict")
-def predict(price: float, discount: float, positive: int, negative: int):
-    features = [[price, discount, positive, negative]]
+def predict(price: float, initial_price: float, discount: float):
+    features = pd.DataFrame(
+        [[price, initial_price, discount]],
+        columns=["price", "initial_price", "discount"],
+    )
     pred = model.predict(features)[0]
-    prob = model.predict_proba(features)[0][1]
+    classes = list(model.classes_)
+    prob = model.predict_proba(features)[0][classes.index(1)] if 1 in classes else 0.0
 
     return {
         "prediction": "popular" if pred == 1 else "not_popular",
