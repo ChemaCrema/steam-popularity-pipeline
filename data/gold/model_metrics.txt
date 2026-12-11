@@ -1,1 +1,19 @@
-Not generated yet: run "make run" to evaluate the current model.
+games=1000
+popular=250
+cv_roc_auc_logistic_regression=0.675 +/- 0.032
+cv_roc_auc_random_forest=0.709 +/- 0.058
+cv_roc_auc_gradient_boosting=0.666 +/- 0.040
+selected_model=random_forest
+test_roc_auc=0.733
+test_balanced_accuracy=0.667
+baseline_roc_auc=0.500
+baseline_balanced_accuracy=0.500
+top_features (drop in test ROC AUC when shuffled):
+  n_languages=0.130
+  n_achievements=0.066
+  initial_price=0.021
+  n_platforms=0.007
+  genre_indie=0.007
+  cat_coop=0.006
+  release_year=0.005
+  genre_rpg=0.004
