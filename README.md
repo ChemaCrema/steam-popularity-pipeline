@@ -9,7 +9,7 @@
 * Data deduplication and type validation
 * Feature engineering (`review_score`, `popularity_score`, `value_score`)
 * Medallion architecture (Bronze, Silver, Gold)
-* Machine learning model (Random Forest Classifier)
+* Machine learning model (Random Forest, selected among three algorithms)
 * API for data access (FastAPI)
 * Dashboard visualization (Streamlit)
 * Automated testing with pytest
@@ -141,23 +141,43 @@ This transforms the project from a simple analysis into a data product capable o
 
 ---
 
-## Results interpretation
+## Results
 
-From the analysis:
+Evaluated on 1,000 games, 250 of them labelled as popular.
 
-* Most games are **not classified as popular**, which is expected in real-world datasets.
-* Popular games show **significantly higher positive review counts**.
-* Discount alone does not determine popularity.
-* Games labelled as popular have, by definition, the highest positive review counts.
-* Free-to-play games dominate the dataset, which explains the low average price.
+| Model | ROC AUC (5-fold cross-validation) |
+|---|---|
+| Logistic regression | 0.675 ± 0.032 |
+| **Random forest (selected)** | **0.709 ± 0.058** |
+| Gradient boosting | 0.666 ± 0.040 |
 
-### Model evaluation
+Final evaluation of the random forest on the 20% test set:
+
+| Metric | Model | Baseline |
+|---|---|---|
+| ROC AUC | **0.733** | 0.500 |
+| Balanced accuracy | **0.667** | 0.500 |
+
+Most important features (drop in test ROC AUC when shuffled):
+
+| Feature | Drop |
+|---|---|
+| Number of languages | 0.130 |
+| Number of achievements | 0.066 |
+| Initial price | 0.021 |
+
+### Interpretation
+
+* The model separates popular from non-popular games clearly better than chance, but it is far from perfect.
+* Number of languages and achievements weigh the most. This is a correlation, not a cause: successful games are often translated and updated after release.
+
+### How it was evaluated
 
 The label `is_popular` is computed from the number of positive reviews, so reviews and owners are **not** used as inputs. An earlier version did use them, which leaked the label and produced a misleading accuracy of about 95%.
 
-The best model is chosen with 5-fold cross-validation on the training set and then evaluated once on a 20% test set. Results and the most important features are written to `data/gold/model_metrics.txt`.
+The best model is chosen with cross-validation on the training set and then evaluated once on the test set. The full output is in `data/gold/model_metrics.txt`.
 
-Caveats: the data covers the most owned games on Steam, so "popular" means popular among already successful games. Older games have had more time to collect reviews, and developers may add languages or achievements after a game succeeds.
+Caveats: the data covers the most owned games on Steam, so "popular" means popular among already successful games. Older games have also had more time to collect reviews.
 
 ---
 
@@ -180,7 +200,7 @@ Served through API and Dashboard
 ## Limitations
 
 * The model predicts current popularity, not future popularity
-* Dataset is biased towards already popular games (SteamSpy top games)
+* Dataset is biased towards already popular games (the 1,000 most owned games in SteamSpy)
 * No temporal data is used (no time-series)
 * No concurrent player data is included
 
@@ -242,6 +262,8 @@ The dashboard includes:
 
 ## Dashboard preview
 
+Screenshots from an earlier version of the project, with a smaller dataset.
+
 ### Price distribution
 ![Price](docs/images/ddca1.png)
 
@@ -282,6 +304,8 @@ pip install -r requirements.txt
 ```
 
 ### 2. Run full pipeline
+
+The first run takes around 40 minutes because the Steam API limits the number of requests. Downloaded games are cached, so an interrupted run continues where it stopped.
 
 ```bash
 make run
@@ -348,6 +372,15 @@ review_score: float
 popularity_score: float
 value_score: float
 is_popular: int
+initial_price: float
+is_free: int
+release_year: int
+release_month: int
+n_languages: int
+n_achievements: int
+n_platforms: int
+cat_*: int (play modes)
+genre_*: int (genres)
 ```
 
 ---
@@ -400,6 +433,7 @@ Future improvements could include:
 
 - ETL pipeline: code/etl/
 - ML model: code/ml/train_model.py
+- Model features: code/ml/features.py
 - API: code/api/main.py
 - Dashboard: code/dashboard/app.py
 - Tests: test/test_pipeline.py
